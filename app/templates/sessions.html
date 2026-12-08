@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Sessions{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">{{ icon("list", "icon-sm") }}Recorded sessions</div>
+    <h1>Sessions</h1>
+    <p class="muted" style="margin-top:4px">A session runs from the node's start-up to its close. Export any session as a CSV report.</p>
+  </div>
+</div>
+<div class="card">
+  {% if sessions %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr>
+        <th>Session</th><th>Status</th><th>Started</th><th class="r">Duration</th><th class="r">Records</th>
+        <th class="r">Valid</th><th class="r">Net depletion</th><th class="r">Alerts IF / TH</th><th>Config</th><th></th>
+      </tr></thead>
+      <tbody>
+        {% for s in sessions %}{% set st = s.stats %}
+        <tr class="is-link" onclick="location.href='{{ url_for('views.session_detail', sid=s.id) }}'">
+          <td><a class="mono strong" href="{{ url_for('views.session_detail', sid=s.id) }}">{{ s.id }}</a>{% if s.note %}<div class="subtle" style="font-size:12px">{{ s.note }}</div>{% endif %}</td>
+          <td>{% if s.closed_at_ms %}<span class="pill pill-closed">{{ icon("check") }}Closed</span>{% else %}<span class="pill pill-live"><span class="dot"></span>Open</span>{% endif %}</td>
+          <td>{{ s.started_at_ms|datetime }}</td>
+          <td class="r">{{ st.duration_ms|duration }}</td>
+          <td class="r">{{ "{:,}".format(st.records) }}</td>
+          <td class="r">{% if st.valid_share is not none %}{{ (st.valid_share * 100)|num(1, "%") }}{% else %}—{% endif %}</td>
+          <td class="r">{{ st.net_depletion_l|num(2, "L") }}</td>
+          <td class="r">{{ st.alerts.iforest }} / {{ st.alerts.threshold }}</td>
+          <td class="mono subtle">{{ s.config_version }}</td>
+          <td class="r" onclick="event.stopPropagation()"><a class="btn btn-quiet btn-sm" href="{{ url_for('views.export_session', sid=s.id) }}">{{ icon("download", "icon-sm") }}CSV</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h2>No sessions yet</h2>
+    <p>Power the sensor node, or run the simulator, and a session starts automatically.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

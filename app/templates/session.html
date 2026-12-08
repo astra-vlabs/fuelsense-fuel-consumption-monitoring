@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status_pill, method_pill %}
+{% block title %}Session {{ sess.id }}{% endblock %}
+{% block footer_config %}{{ sess.config_version }}{% endblock %}
+{% block footer_cal %}{{ sess.calibration_version }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('views.sessions') }}">{{ icon("back", "icon-sm") }}All sessions</a>
+<div class="page-head">
+  <div>
+    <div class="eyebrow">{{ icon("sensor", "icon-sm") }}{{ sess.device_id }}{% if sess.note %} · {{ sess.note }}{% endif %}</div>
+    <h1 class="mono" style="font-family:var(--font-display);font-size:28px">{{ sess.id }}</h1>
+  </div>
+  <div class="row">
+    {% if not sess.closed_at_ms %}<a class="btn btn-quiet" href="{{ url_for('views.dashboard') }}">{{ icon("activity", "icon-sm") }}Live view</a>{% else %}<a class="btn btn-quiet" href="{{ url_for('views.dashboard', session=sess.id) }}">{{ icon("activity", "icon-sm") }}Open in overview</a>{% endif %}
+    <a class="btn btn-primary" href="{{ url_for('views.export_session', sid=sess.id) }}">{{ icon("download", "icon-sm") }}Export CSV</a>
+    {% if g.user.role == "admin" and not sess.closed_at_ms %}
+    <form method="post" action="{{ url_for('views.close_session', sid=sess.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-danger" type="submit">Close session</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<section class="facts-grid" aria-label="Session summary">
+  <div class="fact"><div class="k">Started</div><div class="v">{{ sess.started_at_ms|time }}</div><div class="s">{{ sess.started_at_ms|date }}{% if sess.closed_at_ms %} · closed {{ sess.closed_at_ms|time }}{% else %} · still open{% endif %}</div></div>
+  <div class="fact"><div class="k">Duration</div><div class="v">{{ stats.duration_ms|duration }}</div><div class="s">First to last reading</div></div>
+  <div class="fact"><div class="k">Records</div><div class="v">{{ "{:,}".format(stats.records) }}</div><div class="s">{% if stats.valid_share is not none %}{{ (stats.valid_share * 100)|num(1) }}% valid{% endif %}{% for q, n in stats.by_quality.items() if q != "valid" %} · {{ n }} {{ q|quality_name|lower }}{% endfor %}</div></div>
+  <div class="fact"><div class="k">Net depletion</div><div class="v">{{ stats.net_depletion_l|num(2) }}<small>L</small></div><div class="s">{{ stats.start_volume_l|num(2, "L") }} to {{ stats.end_volume_l|num(2, "L") }}</div></div>
+</section>
+
+<section class="section" aria-labelledby="h-trend">
+  <div class="section-head">
+    <h2 id="h-trend">Volume over the session</h2>
+    <div class="legend">
+      <span class="key"><i class="line"></i>Estimated volume (L)</span>
+      <span class="key"><i class="if"></i>Isolation Forest alert</span>
+      <span class="key"><i class="th"></i>Threshold alert</span>
+      <span class="key"><i class="tick" style="background:var(--ink-3)"></i>Spike or out of range</span>
+      {% if analysis.summary %}
+      <span class="key"><i class="ph ph-draining"></i>Draining</span>
+      <span class="key"><i class="ph ph-steady"></i>Steady</span>
+      <span class="key"><i class="ph ph-rising"></i>Rising</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div id="session-chart"></div>
+    <div class="selection-readout" id="readout" aria-live="polite">
+      <span>{{ icon("ruler", "icon-sm") }} Drag across the chart to measure the net depletion over any interval.</span>
+    </div>
+  </div>
+</section>
+
+{% set dg = 2 if capacity <= 5 else 1 %}{% set rd = 3 if capacity <= 5 else 2 %}
+<section class="section" aria-labelledby="h-analysis">
+  <div class="section-head">
+    <h2 id="h-analysis">Session analysis</h2>
+    <span class="muted">How the level moved, split into phases from the valid readings alone. Detection never uses this.</span>
+  </div>
+  {% set sm = analysis.summary %}
+  {% if sm %}
+  <div class="phase-grid">
+    <article class="card phase-card">
+      <div class="label">{{ icon("trend-down", "icon-sm") }}Draining</div>
+      <div class="value">{{ (sm.draining.share * 100)|num(0) }}<small>% of the time</small></div>
+      <div class="share" aria-hidden="true"><span class="ph-draining" style="width:{{ (sm.draining.share * 100)|round(1) }}%"></span></div>
+      <div class="sub">{{ sm.draining.net_depletion_l|num(dg, "L") }} net depletion{% if sm.draining.rate_lpm is not none %} at {{ sm.draining.rate_lpm|num(rd, "L/min") }}{% endif %}</div>
+    </article>
+    <article class="card phase-card">
+      <div class="label">{{ icon("steady", "icon-sm") }}Steady</div>
+      <div class="value">{{ (sm.steady.share * 100)|num(0) }}<small>% of the time</small></div>
+      <div class="share" aria-hidden="true"><span class="ph-steady" style="width:{{ (sm.steady.share * 100)|round(1) }}%"></span></div>
+      <div class="sub">{% if sm.steady.longest_ms %}Longest stretch {{ sm.steady.longest_ms|duration }}{% else %}No steady stretch{% endif %}</div>
+    </article>
+    <article class="card phase-card">
+      <div class="label">{{ icon("trend-up", "icon-sm") }}Rising</div>
+      <div class="value">{{ sm.rising.count }}<small>{{ "rise" if sm.rising.count == 1 else "rises" }}</small></div>
+      <div class="share" aria-hidden="true"><span class="ph-rising" style="width:{{ (sm.rising.share * 100)|round(1) }}%"></span></div>
+      <div class="sub">{% if sm.rising.count %}+{{ sm.rising.gain_l|num(dg, "L") }} in total, refills included{% else %}No level rise of 2 % of capacity or more{% endif %}</div>
+    </article>
+    <article class="card phase-card">
+      <div class="label">{{ icon("activity", "icon-sm") }}Reading cadence</div>
+      <div class="value">{{ (cadence.interval_ms / 1000)|num(2) if cadence.interval_ms is not none else "—" }}<small>s apart</small></div>
+      <div class="sub">{{ cadence.missed }} missed · delivered in {{ cadence.delay_ms|num(0, "ms") }} (p95 {{ cadence.delay_p95_ms|num(0, "ms") }})</div>
+    </article>
+  </div>
+
+  <div class="card" style="margin-top:var(--s4)">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Phase</th><th>From</th><th>To</th><th class="r">Duration</th><th class="r">Level change</th><th class="r">Net depletion rate</th></tr></thead>
+        <tbody>
+          {% for g in analysis.segments if g.kind %}{% if loop.index <= 60 %}
+          <tr>
+            <td><span class="phase-tag phase-{{ g.kind }}"><i></i>{{ g.kind|capitalize }}</span></td>
+            <td class="strong">{{ g.t0|time }}</td>
+            <td>{{ g.t1|time }}</td>
+            <td class="r">{{ (g.t1 - g.t0)|duration }}</td>
+            <td class="r">{% if g.v0 is not none %}{{ "%+.*f"|format(dg, g.v1 - g.v0) }} L{% else %}—{% endif %}</td>
+            <td class="r">{{ g.rate_lpm|num(rd, "L/min") if g.kind == "draining" else "—" }}</td>
+          </tr>
+          {% endif %}{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% set shown = analysis.segments|selectattr("kind")|list|length %}
+    {% if shown > 60 %}<p class="subtle" style="margin-top:var(--s3)">The first 60 of {{ shown }} phases. The trend lane above shows them all.</p>{% endif %}
+    {% if analysis.rises %}
+    <p class="muted" style="margin-top:var(--s3)">{{ icon("trend-up", "icon-sm") }} Level rises: {% for r in analysis.rises %}{{ r.t0|time }} (+{{ r.gain_l|num(dg, "L") }}){{ ", " if not loop.last }}{% endfor %}. A rise that crossed a gap in valid readings (a fast refill trips the spike filter) is measured across the gap.</p>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="card"><div class="empty-state" style="padding:32px"><p>Not enough continuous valid readings to analyse this session.</p></div></div>
+  {% endif %}
+</section>
+
+<section class="section" aria-labelledby="h-s-alerts">
+  <div class="section-head"><h2 id="h-s-alerts">Alerts in this session</h2><span class="muted">{{ stats.alerts.iforest }} Isolation Forest · {{ stats.alerts.threshold }} threshold</span></div>
+  <div class="card">
+    {% if alerts %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Status</th><th>Method</th><th>Onset</th><th class="r">Start</th><th class="r">Change</th><th class="r">Peak rate</th><th></th></tr></thead>
+        <tbody>
+          {% for a in alerts|sort(attribute="onset_at_ms") %}
+          <tr class="is-link" onclick="location.href='{{ url_for('views.alert_detail', alert_id=a.id) }}'">
+            <td>{{ status_pill(a.status) }}</td><td>{{ method_pill(a.method) }}</td>
+            <td class="strong">{{ a.onset_at_ms|time }}</td>
+            <td class="r">{{ a.start_volume_l|num(2, "L") }}</td>
+            <td class="r">{{ (a.last_volume_l - a.start_volume_l)|num(2, "L") }}</td>
+            <td class="r">{{ a.peak_rate_lpm|num(2, "L/min") }}</td>
+            <td class="r"><a href="{{ url_for('views.alert_detail', alert_id=a.id) }}" aria-label="Evidence for alert {{ a.id }}">{{ icon("chevron", "icon-sm") }}</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:32px"><p>No alerts in this session.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script id="payload" type="application/json">{{ payload|tojson }}</script>
+<script type="module" src="{{ url_for('static', filename='js/session.js') }}"></script>
+{% endblock %}

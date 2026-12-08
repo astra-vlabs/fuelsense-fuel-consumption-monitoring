@@ -1,0 +1,85 @@
+{
+  "sampling": {
+    "interval_s": 1.0,
+    "gap_intervals": 3
+  },
+  "quality": {
+    "spike_cm": 2.0,
+    "spike_ref_samples": 5,
+    "range_tolerance_cm": 0.3
+  },
+  "features": {
+    "window_samples": 40,
+    "short_samples": 15,
+    "names": [
+      "rate_trailing_lpm",
+      "rate_short_lpm",
+      "rate_variability_lpm"
+    ]
+  },
+  "gate": {
+    "min_trailing_rate_lpm": 0.0
+  },
+  "threshold": {
+    "rate_lpm": 0.06
+  },
+  "iforest": {
+    "score_threshold": 0.6802,
+    "model_file": "CFG-UNO-2.joblib",
+    "params": {
+      "n_estimators": 200,
+      "max_samples": 256,
+      "contamination": "auto"
+    }
+  },
+  "episodes": {
+    "persistence_samples": 3,
+    "close_clear_samples": 5
+  },
+  "selection_note": "Feature windows chosen on validation F1 among (30,10) (30,15) (40,15) (45,15) (40,20); ties broken by shorter windows; test sessions not consulted.",
+  "version": "CFG-UNO-2",
+  "calibration_version": "CAL-UNO-1",
+  "frozen_at": "2026-10-26T11:15:08+00:00",
+  "provenance": {
+    "random_seed": 2026,
+    "libraries": {
+      "python": "3.13.14",
+      "numpy": "2.2.6",
+      "scikit-learn": "1.8.0",
+      "joblib": "1.5.3"
+    },
+    "partition": {
+      "train": [
+        "SIM-dropout-03",
+        "SIM-dropout-04",
+        "SIM-excessive-01",
+        "SIM-excessive-02",
+        "SIM-excessive-03",
+        "SIM-excessive-08",
+        "SIM-normal-03",
+        "SIM-normal-07",
+        "SIM-normal-04",
+        "SIM-normal-06",
+        "SIM-refill-03",
+        "SIM-refill-04"
+      ],
+      "validation": [
+        "SIM-dropout-02",
+        "SIM-excessive-06",
+        "SIM-excessive-07",
+        "SIM-normal-05",
+        "SIM-normal-01",
+        "SIM-refill-02"
+      ],
+      "test": [
+        "SIM-dropout-01",
+        "SIM-excessive-05",
+        "SIM-excessive-04",
+        "SIM-normal-02",
+        "SIM-normal-08",
+        "SIM-refill-01"
+      ]
+    },
+    "training_vectors": 3167
+  }
+}

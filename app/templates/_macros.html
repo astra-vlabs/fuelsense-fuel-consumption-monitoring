@@ -1,0 +1,16 @@
+{% macro icon(name, cls="") -%}
+<svg class="icon {{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>
+{%- endmacro %}
+
+{% macro status_pill(status) -%}
+{%- set icons = {"open": "alert", "closed": "check", "interrupted": "unlink"} -%}
+<span class="pill pill-{{ status }}">{{ icon(icons.get(status, "info")) }}{{ status|status_name }}</span>
+{%- endmacro %}
+
+{% macro method_pill(method) -%}
+<span class="pill pill-quiet pill-{{ method }}"><span class="dot"></span>{{ method|method_name }}</span>
+{%- endmacro %}
+
+{% macro quality_pill(q) -%}
+<span class="pill pill-{{ q }}">{% if q == "valid" %}{{ icon("check") }}{% else %}{{ icon("alert") }}{% endif %}{{ q|quality_name }}</span>
+{%- endmacro %}

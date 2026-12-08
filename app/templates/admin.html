@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">{{ icon("sliders", "icon-sm") }}Administration</div>
+    <h1>Devices, users and configuration</h1>
+  </div>
+</div>
+
+{% if new_device %}
+<div class="card" style="margin-bottom:24px">
+  <div class="card-head"><h3>Device {{ new_device.id }} registered</h3><span class="pill pill-warning">{{ icon("alert") }}Shown once</span></div>
+  <p class="muted" style="margin-bottom:12px">Copy this key into the firmware's <span class="mono">secrets.h</span> now. Only a salted hash is stored, so it cannot be shown again.</p>
+  <div class="secret mono">{{ new_device.key }}</div>
+</div>
+{% endif %}
+
+<section aria-labelledby="h-config">
+  <div class="section-head">
+    <h2 id="h-config">Running configuration</h2>
+    <span class="muted">Frozen by the evaluation before the test sessions were opened. Nothing here can be edited.</span>
+  </div>
+  <div class="split">
+    <div class="card">
+      <div class="card-head"><h3>{{ settings.version }}</h3><span class="pill pill-live">{{ icon("shield") }}Frozen{% if settings.raw.frozen_at %} {{ settings.raw.frozen_at[:10] }}{% endif %}</span></div>
+      <dl class="kv">
+        <dt>Sampling</dt><dd>every {{ settings.interval_s|num(0) }} s · stale and gap after {{ settings.gap_intervals }} intervals</dd>
+        <dt>Quality</dt><dd>spike if more than {{ settings.spike_cm|num(1) }} cm from the median of the last {{ settings.spike_ref_samples }} readings</dd>
+        <dt>Features</dt><dd>{{ settings.window_samples }}-sample trailing window, {{ settings.short_samples }}-sample short rate</dd>
+        <dt>Depletion gate</dt><dd>trailing rate above {{ settings.gate_min_rate_lpm|num(2) }} L/min</dd>
+        <dt>Isolation Forest</dt><dd>score above {{ settings.iforest_score_threshold|num(4) }}</dd>
+        <dt>Threshold baseline</dt><dd>trailing rate above {{ settings.threshold_rate_lpm|num(3) }} L/min</dd>
+        <dt>Episodes</dt><dd>open after {{ settings.persistence_for("iforest") }} (Isolation Forest) / {{ settings.persistence_for("threshold") }} (threshold) consecutive flags, close after {{ settings.close_clear_samples }} clear readings</dd>
+        <dt>Seed</dt><dd>{{ settings.raw.get("provenance", {}).get("random_seed", "—") }}</dd>
+        <dt>Libraries</dt><dd class="mono">{{ provenance }}</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Calibration {{ calibration.version }}</h3><span class="muted">{{ calibration.reference|length }} reference volumes · {{ calibration.capacity_l|num(0) }} L usable</span></div>
+      <div class="scrub" style="grid-template-columns: 210px minmax(0,1fr)">
+        <div class="mini"><svg id="cal-tank" aria-label="Tank cross-section"></svg></div>
+        <div id="cal-chart"></div>
+      </div>
+      <p class="subtle" style="font-size:12px;margin-top:8px">Small dots are the three readings at each poured volume; the line is the monotonic piecewise-linear fit used for every conversion. Hover either view.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="h-devices">
+  <div class="section-head"><h2 id="h-devices">Sensor nodes</h2></div>
+  <div class="card">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Device</th><th>Name</th><th>Status</th><th>Registered</th><th>Last reading</th><th></th></tr></thead>
+        <tbody>
+          {% for d in devices %}
+          <tr>
+            <td class="mono strong">{{ d.id }}</td><td>{{ d.name }}</td>
+            <td>{% if d.active %}<span class="pill pill-live"><span class="dot"></span>Active</span>{% else %}<span class="pill pill-closed">Inactive</span>{% endif %}</td>
+            <td>{{ d.created_at_ms|datetime }}</td><td>{{ d.last_seen_ms|datetime }}</td>
+            <td class="r">
+              <form method="post" action="{{ url_for('views.toggle_device', device_id=d.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-quiet btn-sm" type="submit">{{ "Deactivate" if d.active else "Activate" }}</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="muted">No devices yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="divider"></div>
+    <form class="form-row" method="post" action="{{ url_for('views.register_device') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field" style="flex:1;min-width:180px"><label for="device_id">Device ID</label><input class="input" id="device_id" name="device_id" placeholder="node-02" required maxlength="64"></div>
+      <div class="field" style="flex:2;min-width:220px"><label for="device_name">Name</label><input class="input" id="device_name" name="name" placeholder="Bench tank B"></div>
+      <button class="btn btn-primary" type="submit">Register node</button>
+    </form>
+  </div>
+</section>
+
+{% set m = mail %}
+<section class="section" id="mail" aria-labelledby="h-mail">
+  <div class="section-head">
+    <h2 id="h-mail">Email alerts</h2>
+    {% if m.active %}<span class="pill pill-live">{{ icon("check") }}On · {{ m.recipients|length }} recipient{{ "s" if m.recipients|length != 1 }}</span>
+    {% else %}<span class="pill pill-quiet"><span class="dot"></span>Off</span>{% endif %}
+  </div>
+  <div class="split">
+    <div class="card">
+      <div class="card-head"><h3>Who gets them</h3><span class="muted">At most one email every {{ m.interval_s|int }} s</span></div>
+      <form class="stack" method="post" action="{{ url_for('views.mail_settings') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="check-row"><input type="checkbox" name="enabled" {% if m.enabled %}checked{% endif %}><span>Email the recipients when an alert opens. Alerts that open together share one email.</span></label>
+        <div class="field">
+          <label for="recipients">Recipients</label>
+          <textarea class="input textarea" id="recipients" name="recipients" rows="4" placeholder="name@example.com" spellcheck="false">{{ m.recipients|join("\n") }}</textarea>
+          <span class="subtle">One address per line, up to 20.</span>
+        </div>
+        <div class="field">
+          <label for="dashboard_url">Dashboard address for evidence links</label>
+          <input class="input" id="dashboard_url" name="dashboard_url" value="{{ m.dashboard_url }}" placeholder="http://192.168.1.20:5000" spellcheck="false">
+          <span class="subtle">Leave empty to use this laptop's network address.</span>
+        </div>
+        <div class="row"><button class="btn btn-primary" type="submit">Save</button></div>
+      </form>
+      <div class="divider"></div>
+      <form class="row" method="post" action="{{ url_for('views.mail_test') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-quiet" type="submit" {% if not m.recipients %}disabled{% endif %}>{{ icon("send", "icon-sm") }}Send a test email</button>
+        <span class="subtle">It counts towards the {{ m.interval_s|int }} s limit.</span>
+      </form>
+      {% set issues = m.problems|reject("equalto", "Email alerts are switched off.")|list %}
+      {% if issues %}
+      <ul class="issues">{% for p in issues %}<li>{{ icon("alert", "icon-sm") }}{{ p }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Mail server</h3><span class="muted mono">{{ m.path.replace("\\", "/").rsplit("/", 2)[-2:]|join("/") }}</span></div>
+      <dl class="kv">
+        <dt>Driver</dt><dd>{{ "SMTP" if m.driver == "smtp" else "Log only (nothing is sent)" if m.driver == "log" else m.driver }}</dd>
+        {% if m.driver == "smtp" %}
+        <dt>Server</dt><dd>{{ m.host or "—" }}:{{ m.port }} · {{ {"ssl": "SSL (SMTPS)", "tls": "STARTTLS", "none": "no encryption"}.get(m.encryption, m.encryption) }}</dd>
+        <dt>Sign-in</dt><dd>{{ m.username or "—" }} · password {% if m.password_set %}set ({{ m.password_source }}){% else %}not set{% endif %}</dd>
+        {% endif %}
+        <dt>From</dt><dd>{{ m.from_name }} &lt;{{ m.from_address or "—" }}&gt;</dd>
+        <dt>Reply-To</dt><dd>{{ m.reply_to or "—" }}</dd>
+        <dt>Log</dt><dd class="mono">{{ m.log_path }}</dd>
+      </dl>
+      <p class="subtle" style="margin-top:var(--s3)">The server, sign-in and sender are set in instance/mail.json (git-ignored); restart after editing. The password is never shown here, and {{ "SHAMWARI_MAIL_PASSWORD" }} overrides the file.</p>
+      <div class="divider"></div>
+      <div class="card-head" style="margin-bottom:var(--s2)"><h3>Recent emails</h3>
+        <span class="subtle">{% if mail_status.pending %}{{ mail_status.pending }} alert{{ "s" if mail_status.pending != 1 }} waiting{% if mail_status.next_slot_ms %} · next send no earlier than {{ mail_status.next_slot_ms|time }}{% endif %}{% else %}Nothing waiting{% endif %}</span></div>
+      {% if mail_status.batches %}
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Time</th><th>Email</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for b in mail_status.batches %}
+            <tr>
+              <td class="strong">{{ b.created_at_ms|time }}</td>
+              <td style="white-space:normal">{{ "Test email" if b.kind == "test" else (b.alerts ~ " alert" ~ ("s" if b.alerts != 1 else "")) }}{% if b.error %}<div class="subtle" style="font-size:12px">{{ b.error[:160] }}</div>{% endif %}</td>
+              <td>{% if b.status == "sent" %}<span class="pill pill-live">{{ icon("check") }}Sent</span>{% elif b.status == "failed" %}<span class="pill pill-warning">{{ icon("alert") }}Failed, will retry</span>{% else %}<span class="pill pill-quiet"><span class="dot"></span>Sending</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="subtle">No email sent yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="h-users">
+  <div class="section-head"><h2 id="h-users">Users</h2></div>
+  <div class="card">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Username</th><th>Role</th><th>Created</th></tr></thead>
+        <tbody>
+          {% for u in users %}
+          <tr><td class="strong">{{ u.username }}</td><td><span class="pill {{ 'pill-live' if u.role == 'admin' else 'pill-quiet' }}">{{ u.role|capitalize }}</span></td><td>{{ u.created_at_ms|datetime }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="divider"></div>
+    <form class="form-row" method="post" action="{{ url_for('views.create_user') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field" style="flex:1;min-width:160px"><label for="new_username">Username</label><input class="input" id="new_username" name="username" required autocomplete="off"></div>
+      <div class="field" style="flex:1;min-width:160px"><label for="new_password">Password</label><input class="input" id="new_password" name="password" type="password" minlength="8" required autocomplete="new-password"></div>
+      <div class="field" style="min-width:140px"><label for="new_role">Role</label>
+        <select class="input" id="new_role" name="role"><option value="viewer">Viewer</option><option value="admin">Admin</option></select></div>
+      <button class="btn btn-primary" type="submit">Add user</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script id="cal" type="application/json">{{ calibration|tojson }}</script>
+<script type="module">
+  import { Tank } from "{{ url_for('static', filename='js/tank.js') }}";
+  import { CalibrationChart } from "{{ url_for('static', filename='js/charts.js') }}";
+  const cal = JSON.parse(document.getElementById("cal").textContent);
+  const tank = new Tank(document.getElementById("cal-tank"), cal, { compact: true });
+  const mid = cal.fitted[Math.floor(cal.fitted.length / 2)];
+  const rest = () => tank.set({ mode: "closed", distance: mid.distance_cm, volume: mid.volume_l });
+  rest();
+  new CalibrationChart(document.getElementById("cal-chart"), cal, {
+    height: 300,
+    onHover: (d) => {
+      if (d === null) { tank.hideReadout(); rest(); return; }
+      const v = tank.volumeAt(d);
+      tank.set({ mode: "live", distance: d, volume: v });
+      tank.showReadout(d);
+    },
+  });
+</script>
+{% endblock %}

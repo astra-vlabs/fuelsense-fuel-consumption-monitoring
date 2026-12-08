@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status_pill, method_pill %}
+{% block title %}Alerts{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">{{ icon("bell", "icon-sm") }}Alert history</div>
+    <h1>Alerts</h1>
+    <p class="muted" style="margin-top:4px">Every episode from both methods. Each one reads “Unusual depletion – investigate”; the evidence shows what changed and when.</p>
+  </div>
+  <div class="row">
+    <span class="pill pill-open">{{ icon("alert") }}{{ counts.get("open", 0) }} open</span>
+    <span class="pill pill-closed">{{ icon("check") }}{{ counts.get("closed", 0) }} closed</span>
+    <span class="pill pill-interrupted">{{ icon("unlink") }}{{ counts.get("interrupted", 0) }} interrupted</span>
+  </div>
+</div>
+
+<form class="filters" method="get" aria-label="Filter alerts">
+  <select name="session" aria-label="Session" onchange="this.form.submit()">
+    <option value="">All sessions</option>
+    {% for s in sessions %}<option value="{{ s.id }}" {% if filters.session == s.id %}selected{% endif %}>{{ s.id }}</option>{% endfor %}
+  </select>
+  <span class="sep" aria-hidden="true"></span>
+  <div class="chips" role="group" aria-label="Method">
+    {% for value, label in [("", "Both methods"), ("iforest", "Isolation Forest"), ("threshold", "Threshold baseline")] %}
+    <button class="chip" type="submit" name="method" value="{{ value }}" aria-pressed="{{ 'true' if filters.method == value else 'false' }}">{{ label }}</button>
+    {% endfor %}
+  </div>
+  <span class="sep" aria-hidden="true"></span>
+  <select name="status" aria-label="Status" onchange="this.form.submit()">
+    {% for value, label in [("", "Any status"), ("open", "Open"), ("closed", "Closed"), ("interrupted", "Interrupted")] %}
+    <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <input type="date" name="from" value="{{ filters['from'] }}" aria-label="From date" onchange="this.form.submit()">
+  <input type="date" name="to" value="{{ filters['to'] }}" aria-label="To date" onchange="this.form.submit()">
+  {% if filters.values()|select|list %}<a class="btn btn-ghost btn-sm" href="{{ url_for('views.alerts') }}">{{ icon("x", "icon-sm") }}Clear filters</a>{% endif %}
+</form>
+
+<div class="card">
+  {% if alerts %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Status</th><th>Method</th><th>Onset</th><th>Session</th>
+          <th class="r">Start volume</th><th class="r">Change</th><th class="r">Peak rate</th>
+          <th class="r">Peak score / threshold</th><th class="r">Shown after</th><th>Label</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in alerts %}
+        <tr class="is-link" onclick="location.href='{{ url_for('views.alert_detail', alert_id=a.id) }}'">
+          <td>{{ status_pill(a.status) }}</td>
+          <td>{{ method_pill(a.method) }}</td>
+          <td><span class="strong">{{ a.onset_at_ms|time }}</span> <span class="subtle">{{ a.onset_at_ms|date }}</span></td>
+          <td class="mono">{{ a.session_id }}</td>
+          <td class="r">{{ a.start_volume_l|num(2, "L") }}</td>
+          <td class="r">{{ (a.last_volume_l - a.start_volume_l)|num(2, "L") }}</td>
+          <td class="r">{{ a.peak_rate_lpm|num(2, "L/min") }}</td>
+          <td class="r">{{ a.peak_score|num(3) }} / {{ a.threshold|num(3) }}</td>
+          <td class="r">{% if a.displayed_at_ms %}{{ ((a.displayed_at_ms - a.onset_at_ms) / 1000)|num(1, "s") }}{% else %}<span class="subtle">not shown live</span>{% endif %}</td>
+          <td>{{ a.label|label_name }}</td>
+          <td class="r"><a href="{{ url_for('views.alert_detail', alert_id=a.id) }}" aria-label="Evidence for alert {{ a.id }}">{{ icon("chevron", "icon-sm") }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h2>No alerts match</h2>
+    <p>Nothing unusual has been flagged{% if filters.values()|select|list %} for these filters{% endif %}.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

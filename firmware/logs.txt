@@ -1,0 +1,24 @@
+Soil Sensor Raw: 462
+Temperature: 28.50 C
+Humidity: 28.00 %
+Ultrasonic Distance: 9.14 cm
+Water Depth: 5.86 cm
+Estimated Tank Level: 39.06 %
+Estimated Volume: 0.39 litres
+----------------------------------
+----------------------------------
+Soil Sensor Raw: 462
+Temperature: 28.50 C
+Humidity: 28.00 %
+Ultrasonic Distance: 7.49 cm
+Water Depth: 7.51 cm
+Estimated Tank Level: 50.04 %
+Estimated Volume: 0.50 litres
+----------------------------------
+----------------------------------
+Soil Sensor Raw: 462
+Temperature: 28.50 C
+Humidity: 28.00 %
+Ultrasonic Distance: No valid reading
+Tank calculations unavailable
+----------------------------------

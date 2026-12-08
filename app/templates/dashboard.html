@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Overview{% endblock %}
+{% block footer_config %}{{ initial.config.version }}{% endblock %}
+{% block footer_cal %}{{ initial.calibration.version }}{% endblock %}
+{% block content %}
+<h1 class="sr-only">Live tank overview</h1>
+<div class="alert-stack" id="alerts" aria-live="assertive"></div>
+
+<section class="hero">
+  <div class="stage">
+    <svg class="tank" id="tank" aria-label="Tank illustration"></svg>
+    <div class="replay-chip" id="replay" hidden aria-live="polite">{{ icon("clock", "icon-sm") }}<span></span></div>
+    <div class="stage-note">{{ icon("info", "icon-sm") }}<span>Hover the tank, or replay a moment from the chart</span></div>
+  </div>
+
+  <div class="story">
+    <div class="eyebrow" id="eyebrow"></div>
+    <div>
+      <div class="figure" aria-live="polite">
+        <span class="value" id="vol">—</span><span class="unit">L</span>
+      </div>
+      <p class="figure-sub" id="vol-sub">Estimated volume</p>
+    </div>
+    <div class="capbar" aria-hidden="true"><span id="capbar"></span></div>
+    <div class="status-row">
+      <span class="pill" id="state-pill"><span class="dot"></span><span class="txt"></span></span>
+      <span class="when" id="when"></span>
+    </div>
+    <div class="tiles">
+      <div class="tile" id="tile-conn">
+        <div class="label">{{ icon("wifi", "icon-sm") }}Connection</div>
+        <div class="value" id="conn-value">—</div>
+        <div class="sub" id="conn-sub"></div>
+      </div>
+      <div class="tile">
+        <div class="label">{{ icon("droplet", "icon-sm") }}Net depletion since start</div>
+        <div class="value"><span id="dep-value">—</span><small>L</small></div>
+        <div class="sub" id="dep-sub"></div>
+      </div>
+      <div class="tile" id="tile-alerts">
+        <div class="label">{{ icon("bell", "icon-sm") }}Open alerts</div>
+        <div class="value" id="alerts-value">—</div>
+        <div class="sub" id="alerts-sub"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="h-outlook">
+  <div class="section-head">
+    <h2 id="h-outlook">Outlook</h2>
+    <span class="muted">A projection at the current net depletion rate, and live checks on the sensor node. Neither one changes detection.</span>
+  </div>
+  <div class="outlook">
+    <article class="card forecast" id="forecast" aria-live="polite">
+      <div class="f-head">
+        <div class="f-title">{{ icon("hourglass", "icon-sm") }}<span id="f-title">Projection</span></div>
+        <span class="pill pill-quiet" id="f-pill"><span class="dot"></span><span class="txt">Waiting</span></span>
+      </div>
+      <div class="f-figure"><span class="value" id="f-value">—</span><span class="unit" id="f-unit"></span></div>
+      <p class="f-sub" id="f-sub">Needs continuous valid readings.</p>
+      <div class="f-range" id="f-range" hidden>
+        <div class="track"><span class="band"></span><span class="mark"></span></div>
+        <div class="ends"><span id="f-early"></span><span id="f-late"></span></div>
+      </div>
+      <dl class="f-facts">
+        <div><dt>Net depletion rate</dt><dd id="f-rate">—</dd></div>
+        <div><dt>Level now (fitted)</dt><dd id="f-now">—</dd></div>
+        <div><dt>Fitted on</dt><dd id="f-fit">—</dd></div>
+      </dl>
+    </article>
+    <article class="card checks" aria-labelledby="h-checks">
+      <div class="f-head">
+        <div class="f-title">{{ icon("shield", "icon-sm") }}<span id="h-checks">Node checks</span></div>
+        <span class="pill pill-quiet" id="checks-pill"><span class="dot"></span><span class="txt">Waiting</span></span>
+      </div>
+      <ul class="check-list" id="check-list"></ul>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="sensors" hidden aria-labelledby="h-sensors">
+  <div class="section-head">
+    <h2 id="h-sensors">Sensor node</h2>
+    <span class="muted" id="sensors-meta">Arduino Uno on USB · every reading, live</span>
+  </div>
+  <div class="sensor-grid">
+    <article class="card sensor" id="sn-ultra">
+      <div class="label">{{ icon("sensor", "icon-sm") }}Ultrasonic distance <span class="subtle">HC-SR04</span></div>
+      <div class="value"><span class="v">—</span><small>cm</small></div>
+      <div class="sub"></div>
+      <div class="spark-wrap" aria-hidden="true"></div>
+    </article>
+    <article class="card sensor" id="sn-water">
+      <div class="label">{{ icon("droplet", "icon-sm") }}Water-level sensor <span class="subtle">A0</span></div>
+      <div class="value"><span class="v">—</span><small>/ 1023</small></div>
+      <div class="sub"></div>
+      <div class="spark-wrap" aria-hidden="true"></div>
+    </article>
+    <article class="card sensor" id="sn-temp">
+      <div class="label">{{ icon("activity", "icon-sm") }}Temperature <span class="subtle">DHT11</span></div>
+      <div class="value"><span class="v">—</span><small>&deg;C</small></div>
+      <div class="sub">Air next to the tank</div>
+      <div class="spark-wrap" aria-hidden="true"></div>
+    </article>
+    <article class="card sensor" id="sn-rh">
+      <div class="label">{{ icon("layers", "icon-sm") }}Humidity <span class="subtle">DHT11</span></div>
+      <div class="value"><span class="v">—</span><small>%RH</small></div>
+      <div class="sub">Relative humidity</div>
+      <div class="spark-wrap" aria-hidden="true"></div>
+    </article>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="h-volume">
+  <div class="section-head">
+    <h2 id="h-volume">Volume</h2>
+    <div class="chips" role="group" aria-label="Time range" id="range">
+      <button class="chip" type="button" data-span="300000">5 min</button>
+      <button class="chip" type="button" data-span="900000" aria-pressed="true">15 min</button>
+      <button class="chip" type="button" data-span="3600000">1 h</button>
+      <button class="chip" type="button" data-span="">Whole session</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <div class="legend">
+        <span class="key"><i class="line"></i>Estimated volume (L)</span>
+        <span class="key"><i class="if"></i>Isolation Forest alert</span>
+        <span class="key"><i class="th"></i>Threshold alert</span>
+        <span class="key"><i class="tick" style="background:var(--ink-3)"></i>Spike or out of range</span>
+        <span class="key" id="key-projection" hidden><i class="dash"></i>Projection, 90 % range</span>
+      </div>
+      <span class="subtle" id="chart-meta"></span>
+    </div>
+    <div id="chart"></div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="h-detect">
+  <div class="section-head">
+    <h2 id="h-detect">Detection</h2>
+    <span class="muted">Both methods score every valid reading. Neither can alert unless the trailing rate shows the tank losing liquid.</span>
+  </div>
+  <div class="detectors">
+    {% for m, label, color in [("iforest", "Isolation Forest", "var(--series-if)"), ("threshold", "Threshold baseline", "var(--series-th)")] %}
+    <article class="card detector" id="det-{{ m }}">
+      <div class="d-head">
+        <div class="d-name"><i style="background:{{ color }}"></i>{{ label }}</div>
+        <span class="pill pill-quiet d-pill"><span class="dot"></span><span class="txt">Waiting</span></span>
+      </div>
+      <div class="d-score"><span class="value num-score">—</span><span class="of d-of"></span></div>
+      <div class="meter"><span class="fill" style="background:{{ color }}"></span><span class="tick"></span><span class="tick-label"></span></div>
+      <div class="d-steps">
+        <div class="d-step"><div class="k">Raw flag</div><div class="v d-raw">—</div></div>
+        <div class="d-step"><div class="k">Depletion gate</div><div class="v d-gate">—</div></div>
+        <div class="d-step"><div class="k">Persistence</div><div class="v"><span class="dots d-dots"></span><span class="d-run"></span></div></div>
+      </div>
+      <div class="spark-wrap" aria-hidden="true"></div>
+      <div class="subtle" style="font-size:12px;margin-top:6px">{{ "Anomaly score, last 2 minutes · line marks the threshold" if m == "iforest" else "Trailing depletion rate (L/min), last 2 minutes · line marks the limit" }}</div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="h-journey">
+  <div class="section-head">
+    <h2 id="h-journey">Latest reading, step by step</h2>
+    <span class="muted" id="journey-meta">The online chain every reading passes through, in order.</span>
+  </div>
+  <div class="card"><div class="journey" id="journey" style="--steps:10"></div></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script id="initial" type="application/json">{{ initial|tojson }}</script>
+<script type="module" src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

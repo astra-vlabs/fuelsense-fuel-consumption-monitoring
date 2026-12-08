@@ -1,0 +1,101 @@
+{
+  "version": "CAL-UNO-2",
+  "source": "firmware geometry (firmware/shamwari_uno: 9 cm empty, 1 L, linear); replace with a poured-reference calibration",
+  "capacity_l": 1.0,
+  "tank": {
+    "profile": "uno-9cm",
+    "name": "Bench tank (1 L, 9 cm, Arduino Uno node)",
+    "board": "UNO",
+    "link": "usb",
+    "capacity_l": 1.0,
+    "floor_distance_cm": 9.0,
+    "rim_distance_cm": 1.0,
+    "blind_zone_cm": 2.0,
+    "base_area_cm2": 111.11111111111111,
+    "taper_cm2_per_cm": 0.0,
+    "probe_length_cm": 4.0,
+    "outlet": "tap at the base"
+  },
+  "reference": [
+    {
+      "volume_l": 0.0,
+      "readings_cm": [
+        9.0,
+        9.0,
+        9.0
+      ]
+    },
+    {
+      "volume_l": 0.1,
+      "readings_cm": [
+        8.1,
+        8.1,
+        8.1
+      ]
+    },
+    {
+      "volume_l": 0.2,
+      "readings_cm": [
+        7.2,
+        7.2,
+        7.2
+      ]
+    },
+    {
+      "volume_l": 0.3,
+      "readings_cm": [
+        6.3,
+        6.3,
+        6.3
+      ]
+    },
+    {
+      "volume_l": 0.4,
+      "readings_cm": [
+        5.4,
+        5.4,
+        5.4
+      ]
+    },
+    {
+      "volume_l": 0.5,
+      "readings_cm": [
+        4.5,
+        4.5,
+        4.5
+      ]
+    },
+    {
+      "volume_l": 0.6,
+      "readings_cm": [
+        3.6,
+        3.6,
+        3.6
+      ]
+    },
+    {
+      "volume_l": 0.65,
+      "readings_cm": [
+        3.15,
+        3.15,
+        3.15
+      ]
+    },
+    {
+      "volume_l": 0.7,
+      "readings_cm": [
+        2.7,
+        2.7,
+        2.7
+      ]
+    },
+    {
+      "volume_l": 0.75,
+      "readings_cm": [
+        2.25,
+        2.25,
+        2.25
+      ]
+    }
+  ]
+}

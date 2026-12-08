@@ -1,0 +1,608 @@
+{
+  "config_version": "CFG-UNO-1",
+  "calibration_version": "CAL-UNO-1",
+  "generated_at": "2026-10-26T11:07:33+00:00",
+  "partition": {
+    "train": [
+      "SIM-dropout-03",
+      "SIM-dropout-04",
+      "SIM-excessive-01",
+      "SIM-excessive-02",
+      "SIM-excessive-03",
+      "SIM-excessive-08",
+      "SIM-normal-03",
+      "SIM-normal-07",
+      "SIM-normal-04",
+      "SIM-normal-06",
+      "SIM-refill-03",
+      "SIM-refill-04"
+    ],
+    "validation": [
+      "SIM-dropout-02",
+      "SIM-excessive-06",
+      "SIM-excessive-07",
+      "SIM-normal-05",
+      "SIM-normal-01",
+      "SIM-refill-02"
+    ],
+    "test": [
+      "SIM-dropout-01",
+      "SIM-excessive-05",
+      "SIM-excessive-04",
+      "SIM-normal-02",
+      "SIM-normal-08",
+      "SIM-refill-01"
+    ]
+  },
+  "thresholds": {
+    "threshold_rate_lpm": 0.069,
+    "iforest_score_threshold": 0.6799
+  },
+  "tuning": [
+    {
+      "method": "threshold",
+      "value": 0.058,
+      "f1": 0.7499999999999999,
+      "precision": 0.6,
+      "recall": 1.0,
+      "false_alerts_per_hour": 4.107235351431029,
+      "latency_median_s": 14.001999999999999
+    },
+    {
+      "method": "threshold",
+      "value": 0.06,
+      "f1": 0.7499999999999999,
+      "precision": 0.6,
+      "recall": 1.0,
+      "false_alerts_per_hour": 4.107235351431029,
+      "latency_median_s": 14.001999999999999
+    },
+    {
+      "method": "threshold",
+      "value": 0.066,
+      "f1": 0.8571428571428571,
+      "precision": 0.75,
+      "recall": 1.0,
+      "false_alerts_per_hour": 2.0536176757155147,
+      "latency_median_s": 14.998999999999999
+    },
+    {
+      "method": "threshold",
+      "value": 0.069,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 14.998999999999999
+    },
+    {
+      "method": "threshold",
+      "value": 0.072,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 15.506
+    },
+    {
+      "method": "threshold",
+      "value": 0.075,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 15.506
+    },
+    {
+      "method": "threshold",
+      "value": 0.078,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 16.507
+    },
+    {
+      "method": "threshold",
+      "value": 0.079,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 16.507
+    },
+    {
+      "method": "threshold",
+      "value": 0.083,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 17.001
+    },
+    {
+      "method": "threshold",
+      "value": 0.086,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 17.997500000000002
+    },
+    {
+      "method": "threshold",
+      "value": 0.09,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 18.9955
+    },
+    {
+      "method": "threshold",
+      "value": 0.094,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 19.497
+    },
+    {
+      "method": "threshold",
+      "value": 0.101,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 20.497999999999998
+    },
+    {
+      "method": "threshold",
+      "value": 0.103,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 20.497999999999998
+    },
+    {
+      "method": "threshold",
+      "value": 0.105,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 20.996
+    },
+    {
+      "method": "threshold",
+      "value": 0.109,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 21.508
+    },
+    {
+      "method": "threshold",
+      "value": 0.115,
+      "f1": 0.923076923076923,
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "false_alerts_per_hour": 1.0268088378577573,
+      "latency_median_s": 22.499000000000002
+    },
+    {
+      "method": "threshold",
+      "value": 0.12,
+      "f1": 0.923076923076923,
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "false_alerts_per_hour": 1.0268088378577573,
+      "latency_median_s": 22.996000000000002
+    },
+    {
+      "method": "threshold",
+      "value": 0.121,
+      "f1": 0.923076923076923,
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "false_alerts_per_hour": 1.0268088378577573,
+      "latency_median_s": 22.996000000000002
+    },
+    {
+      "method": "threshold",
+      "value": 0.127,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 24.506500000000003
+    },
+    {
+      "method": "threshold",
+      "value": 0.138,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 26.006500000000003
+    },
+    {
+      "method": "threshold",
+      "value": 0.144,
+      "f1": 0.8,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 24.511499999999998
+    },
+    {
+      "method": "threshold",
+      "value": 0.145,
+      "f1": 0.8,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 24.511499999999998
+    },
+    {
+      "method": "threshold",
+      "value": 0.15,
+      "f1": 0.6666666666666666,
+      "precision": 1.0,
+      "recall": 0.5,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 25.993
+    },
+    {
+      "method": "threshold",
+      "value": 0.172,
+      "f1": 0.5,
+      "precision": 1.0,
+      "recall": 0.3333333333333333,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 32.4985
+    },
+    {
+      "method": "threshold",
+      "value": 0.181,
+      "f1": 0.2857142857142857,
+      "precision": 1.0,
+      "recall": 0.16666666666666666,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 29.99
+    },
+    {
+      "method": "iforest",
+      "value": 0.5358,
+      "f1": 0.33333333333333337,
+      "precision": 0.2,
+      "recall": 1.0,
+      "false_alerts_per_hour": 24.643412108586176,
+      "latency_median_s": 9.5105
+    },
+    {
+      "method": "iforest",
+      "value": 0.574,
+      "f1": 0.42857142857142855,
+      "precision": 0.2727272727272727,
+      "recall": 1.0,
+      "false_alerts_per_hour": 16.428941405724117,
+      "latency_median_s": 10.992999999999999
+    },
+    {
+      "method": "iforest",
+      "value": 0.6032,
+      "f1": 0.4799999999999999,
+      "precision": 0.3157894736842105,
+      "recall": 1.0,
+      "false_alerts_per_hour": 13.348514892150844,
+      "latency_median_s": 14.001999999999999
+    },
+    {
+      "method": "iforest",
+      "value": 0.6366,
+      "f1": 0.6,
+      "precision": 0.42857142857142855,
+      "recall": 1.0,
+      "false_alerts_per_hour": 8.214470702862059,
+      "latency_median_s": 15.508500000000002
+    },
+    {
+      "method": "iforest",
+      "value": 0.6522,
+      "f1": 0.625,
+      "precision": 0.5,
+      "recall": 0.8333333333333334,
+      "false_alerts_per_hour": 5.134044189288787,
+      "latency_median_s": 15.013
+    },
+    {
+      "method": "iforest",
+      "value": 0.6767,
+      "f1": 0.6,
+      "precision": 0.75,
+      "recall": 0.5,
+      "false_alerts_per_hour": 1.0268088378577573,
+      "latency_median_s": 16.01
+    },
+    {
+      "method": "iforest",
+      "value": 0.6799,
+      "f1": 0.6666666666666666,
+      "precision": 1.0,
+      "recall": 0.5,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 16.01
+    },
+    {
+      "method": "iforest",
+      "value": 0.7232,
+      "f1": 0.2857142857142857,
+      "precision": 1.0,
+      "recall": 0.16666666666666666,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 16.998
+    },
+    {
+      "method": "iforest",
+      "value": 0.7332,
+      "f1": 0.2857142857142857,
+      "precision": 1.0,
+      "recall": 0.16666666666666666,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 16.998
+    },
+    {
+      "method": "iforest",
+      "value": 0.7432,
+      "f1": 0.2857142857142857,
+      "precision": 1.0,
+      "recall": 0.16666666666666666,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 18.013
+    },
+    {
+      "method": "iforest",
+      "value": 0.7532,
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": null
+    },
+    {
+      "method": "iforest",
+      "value": 0.7732,
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": null
+    },
+    {
+      "method": "iforest",
+      "value": 0.8032,
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": null
+    }
+  ],
+  "detection": {
+    "iforest": {
+      "events": 6,
+      "true_positives": 4,
+      "false_alerts": 3,
+      "missed": 2,
+      "precision": 0.5714285714285714,
+      "recall": 0.6666666666666666,
+      "f1": 0.6153846153846153,
+      "normal_hours": 0.9647194444444445,
+      "false_alerts_per_hour": 3.109712380398446,
+      "latency_median_s": 20.494999999999997,
+      "latency_p95_s": 27.796599999999998
+    },
+    "threshold": {
+      "events": 6,
+      "true_positives": 6,
+      "false_alerts": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "normal_hours": 0.9647194444444445,
+      "false_alerts_per_hour": 0.0,
+      "latency_median_s": 15.986,
+      "latency_p95_s": 17.0015
+    }
+  },
+  "detection_by_scenario": {
+    "dropout": {
+      "iforest": {
+        "events": 1,
+        "true_positives": 0,
+        "false_alerts": 0,
+        "missed": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "normal_hours": 0.11443972222222222,
+        "false_alerts_per_hour": 0.0,
+        "latency_median_s": null,
+        "latency_p95_s": null
+      },
+      "threshold": {
+        "events": 1,
+        "true_positives": 1,
+        "false_alerts": 0,
+        "missed": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "normal_hours": 0.11443972222222222,
+        "false_alerts_per_hour": 0.0,
+        "latency_median_s": 17.0,
+        "latency_p95_s": 17.0
+      }
+    },
+    "excessive": {
+      "iforest": {
+        "events": 4,
+        "true_positives": 3,
+        "false_alerts": 2,
+        "missed": 1,
+        "precision": 0.6,
+        "recall": 0.75,
+        "f1": 0.6666666666666665,
+        "normal_hours": 0.24944166666666667,
+        "false_alerts_per_hour": 8.017906658203321,
+        "latency_median_s": 19.99,
+        "latency_p95_s": 20.899
+      },
+      "threshold": {
+        "events": 4,
+        "true_positives": 4,
+        "false_alerts": 0,
+        "missed": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "normal_hours": 0.24944166666666667,
+        "false_alerts_per_hour": 0.0,
+        "latency_median_s": 15.986,
+        "latency_p95_s": 16.99945
+      }
+    },
+    "normal": {
+      "iforest": {
+        "events": 0,
+        "true_positives": 0,
+        "false_alerts": 0,
+        "missed": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "normal_hours": 0.47305833333333336,
+        "false_alerts_per_hour": 0.0,
+        "latency_median_s": null,
+        "latency_p95_s": null
+      },
+      "threshold": {
+        "events": 0,
+        "true_positives": 0,
+        "false_alerts": 0,
+        "missed": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "normal_hours": 0.47305833333333336,
+        "false_alerts_per_hour": 0.0,
+        "latency_median_s": null,
+        "latency_p95_s": null
+      }
+    },
+    "refill": {
+      "iforest": {
+        "events": 1,
+        "true_positives": 1,
+        "false_alerts": 1,
+        "missed": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "normal_hours": 0.12777972222222223,
+        "false_alerts_per_hour": 7.825967865706391,
+        "latency_median_s": 28.996,
+        "latency_p95_s": 28.996
+      },
+      "threshold": {
+        "events": 1,
+        "true_positives": 1,
+        "false_alerts": 0,
+        "missed": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "normal_hours": 0.12777972222222223,
+        "false_alerts_per_hour": 0.0,
+        "latency_median_s": 14.014,
+        "latency_p95_s": 14.014
+      }
+    }
+  },
+  "volume": {
+    "checks": 24,
+    "mae_l": 0.005586111111111121,
+    "mae_pct_capacity": 0.5586111111111121
+  },
+  "consumption": {
+    "intervals": 2,
+    "mean_error_pct": 0.6555950772446048,
+    "max_error_pct": 1.2467654669489727
+  },
+  "equivalence": {
+    "sessions_checked": 1,
+    "identical_alerts": true
+  },
+  "criteria": [
+    {
+      "area": "Volume estimation",
+      "criterion": "MAE <= 5% of usable capacity",
+      "value": 0.5586111111111121,
+      "unit": "%",
+      "met": true
+    },
+    {
+      "area": "Consumption estimation",
+      "criterion": "error <= 10% (withdrawals >= 20% capacity)",
+      "value": 1.2467654669489727,
+      "unit": "%",
+      "met": true
+    },
+    {
+      "area": "Event detection \u00b7 Isolation Forest",
+      "criterion": "event F1 >= 0.80",
+      "value": 0.6153846153846153,
+      "unit": "",
+      "met": false
+    },
+    {
+      "area": "False alerts \u00b7 Isolation Forest",
+      "criterion": "<= 2 per normal-operation hour",
+      "value": 3.109712380398446,
+      "unit": "/h",
+      "met": false
+    },
+    {
+      "area": "Detection latency \u00b7 Isolation Forest",
+      "criterion": "p95 <= 30 s (onset to alert; display adds live delay)",
+      "value": 27.796599999999998,
+      "unit": "s",
+      "met": true
+    },
+    {
+      "area": "Event detection \u00b7 Threshold baseline",
+      "criterion": "event F1 >= 0.80",
+      "value": 1.0,
+      "unit": "",
+      "met": true
+    },
+    {
+      "area": "False alerts \u00b7 Threshold baseline",
+      "criterion": "<= 2 per normal-operation hour",
+      "value": 0.0,
+      "unit": "/h",
+      "met": true
+    },
+    {
+      "area": "Detection latency \u00b7 Threshold baseline",
+      "criterion": "p95 <= 30 s (onset to alert; display adds live delay)",
+      "value": 17.0015,
+      "unit": "s",
+      "met": true
+    }
+  ]
+}

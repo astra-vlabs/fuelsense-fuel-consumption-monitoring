@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Insights{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">{{ icon("chart", "icon-sm") }}Across sessions</div>
+    <h1>Insights</h1>
+    <p class="muted" style="margin-top:4px">Every session of one tank side by side: how the level moved, how clean the data was and how the two detectors compare. Read-only: nothing here changes detection.</p>
+  </div>
+  {% if groups|length > 1 %}
+  <div class="chips" role="group" aria-label="Tank">
+    {% for g in groups %}
+    <a class="chip{% if g.key == group.key %} is-on{% endif %}" href="{{ url_for('views.insights_page', tank=g.key) }}" {% if g.key == group.key %}aria-current="page"{% endif %}>{{ icon("droplet", "icon-sm") }}{{ g.name }} · {{ g.device_id }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+{% if not group %}
+<div class="card">
+  <div class="empty-state">
+    <h2>No sessions yet</h2>
+    <p>Power the sensor node, or run the simulator, and insights appear as sessions are recorded.</p>
+  </div>
+</div>
+{% else %}
+{% set dg = 2 if capacity <= 5 else 1 %}{% set rd = 3 if capacity <= 5 else 2 %}
+<section class="facts-grid" aria-label="Totals for {{ group.name }}">
+  <div class="fact"><div class="k">Monitored</div><div class="v">{{ totals.duration_ms|duration }}</div><div class="s">{{ totals.sessions }} session{{ "s" if totals.sessions != 1 }} · {{ group.calibration }}</div></div>
+  <div class="fact"><div class="k">Readings</div><div class="v">{{ "{:,}".format(totals.records) }}</div><div class="s">{% if totals.records %}{{ (100 * totals.valid / totals.records)|num(1) }}% valid{% else %}—{% endif %}</div></div>
+  <div class="fact"><div class="k">Net depletion while draining</div><div class="v">{{ totals.drained_l|num(dg) }}<small>L</small></div><div class="s">{% if totals.drain_rate_lpm is not none %}At {{ totals.drain_rate_lpm|num(rd, "L/min") }} on average{% else %}No draining phase yet{% endif %}</div></div>
+  <div class="fact"><div class="k">Level rises</div><div class="v">{{ totals.rises }}</div><div class="s">{% if totals.rises %}+{{ totals.gained_l|num(dg, "L") }} in total{% else %}No refills recorded{% endif %}</div></div>
+</section>
+
+<section class="section" aria-labelledby="h-gallery">
+  <div class="section-head">
+    <h2 id="h-gallery">Sessions at a glance</h2>
+    <div class="legend">
+      <span class="key"><i class="line"></i>Estimated volume, same scale on every card</span>
+      <span class="key"><i class="if"></i>Isolation Forest alert</span>
+      <span class="key"><i class="th"></i>Threshold alert</span>
+    </div>
+  </div>
+  <div class="gallery">
+    {% for c in cards %}{% set st = c.stats %}{% set q = c.quality %}{% set n = st.records or 1 %}
+    <a class="card mini-card" href="{{ url_for('views.session_detail', sid=c.session.id) }}" aria-label="Session {{ c.session.id }}">
+      <div class="m-head">
+        <span class="mono strong">{{ c.session.id }}</span>
+        {% if not c.session.closed_at_ms %}<span class="pill pill-live"><span class="dot"></span>Open</span>{% endif %}
+      </div>
+      <div class="m-sub">{{ c.session.started_at_ms|datetime }} · {{ st.duration_ms|duration }}</div>
+      <div class="mini-chart" data-index="{{ loop.index0 }}"></div>
+      <div class="m-stats">
+        <span><b>{{ st.net_depletion_l|num(dg) }}</b> L net</span>
+        <span><b>{{ (100 * st.valid / n)|num(0) }}</b>% valid</span>
+        <span class="m-alerts"><i class="if"></i>{{ st.alerts.iforest }}<i class="th"></i>{{ st.alerts.threshold }}</span>
+      </div>
+      <div class="qbar" role="img" aria-label="{{ q.valid }} valid, {{ q.sensor_error }} no echo, {{ q.spike }} spikes, {{ q.out_of_range }} out of range">
+        {% for k in ("valid", "spike", "out_of_range", "sensor_error") if q[k] %}<span class="q-{{ k }}" style="flex-grow:{{ q[k] }}"></span>{% endfor %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="h-compare">
+  <div class="section-head">
+    <h2 id="h-compare">How the detectors compare</h2>
+    <span class="muted">From the alerts alone. Reference labels are never read here.</span>
+  </div>
+  <div class="split">
+    <article class="card">
+      <div class="card-head"><h3>Agreement</h3><span class="subtle">{{ payload.events.events }} alert event{{ "s" if payload.events.events != 1 }}</span></div>
+      <div class="venn-wrap"><svg id="venn" viewBox="0 0 360 184" role="img" aria-label="Both methods flagged {{ payload.events.both }} events, Isolation Forest alone {{ payload.events.iforest }}, the threshold alone {{ payload.events.threshold }}."></svg></div>
+      <p class="muted" style="margin-top:var(--s3)">An event is a stretch where episodes overlap in time. Both methods flagged <b>{{ payload.events.both }}</b>, Isolation Forest alone <b>{{ payload.events.iforest }}</b>, the threshold alone <b>{{ payload.events.threshold }}</b>.</p>
+      <div class="table-wrap" style="margin-top:var(--s4)">
+        <table class="data">
+          <thead><tr><th>Method</th><th class="r">Episodes</th><th class="r">Median length</th><th class="r">Median peak rate</th><th class="r">Interrupted</th></tr></thead>
+          <tbody>
+            {% for m, label, cls in [("iforest", "Isolation Forest", "if"), ("threshold", "Threshold baseline", "th")] %}{% set ms = methods[m] %}
+            <tr><td><span class="key"><i class="{{ cls }}"></i>{{ label }}</span></td><td class="r strong">{{ ms.count }}</td><td class="r">{{ ms.median_duration_ms|duration }}</td><td class="r">{{ ms.median_peak_rate_lpm|num(rd, "L/min") }}</td><td class="r">{{ ms.interrupted }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <article class="card">
+      {% set lat = payload.latency %}
+      <div class="card-head"><h3>Alert onset to screen</h3><span class="subtle">{{ lat.n }} of {{ lat.of }} alerts were shown live</span></div>
+      <div id="latency"></div>
+      <div class="lat-facts">
+        <div><span class="k">Median</span><b>{{ (lat.median_ms / 1000)|num(1, "s") if lat.median_ms is not none else "—" }}</b></div>
+        <div><span class="k">95th percentile</span><b>{{ (lat.p95_ms / 1000)|num(1, "s") if lat.p95_ms is not none else "—" }}</b></div>
+        <div><span class="k">Within 30 s</span><b>{{ lat.within_target }} of {{ lat.n }}</b></div>
+      </div>
+      <p class="subtle" style="margin-top:var(--s3)">Measured from an episode's onset to the moment a dashboard first showed it (F25). Alerts raised while no dashboard was open have no display time, so they are left out. The §2.2 criterion also counts the detection delay before onset; the evaluation reports that.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="h-quality">
+  <div class="section-head">
+    <h2 id="h-quality">Data quality by session</h2>
+    <div class="legend">
+      <span class="key"><i class="q-valid"></i>Valid</span>
+      <span class="key"><i class="q-spike"></i>Spike</span>
+      <span class="key"><i class="q-out_of_range"></i>Out of range</span>
+      <span class="key"><i class="q-sensor_error"></i>No echo</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Session</th><th class="r">Records</th><th style="min-width:180px">Quality</th><th class="r">Valid</th><th class="r">No echo</th><th class="r">Spikes</th><th class="r">Out of range</th><th class="r">Every</th><th class="r">Missed</th><th class="r">Delivery p95</th></tr></thead>
+        <tbody>
+          {% for c in cards %}{% set q = c.quality %}{% set n = c.stats.records or 1 %}{% set cd = c.cadence %}
+          <tr class="is-link" onclick="location.href='{{ url_for('views.session_detail', sid=c.session.id) }}'">
+            <td><a class="mono strong" href="{{ url_for('views.session_detail', sid=c.session.id) }}">{{ c.session.id }}</a></td>
+            <td class="r">{{ "{:,}".format(c.stats.records) }}</td>
+            <td><div class="qbar qbar-row" aria-hidden="true">{% for k in ("valid", "spike", "out_of_range", "sensor_error") if q[k] %}<span class="q-{{ k }}" style="flex-grow:{{ q[k] }}"></span>{% endfor %}</div></td>
+            <td class="r strong">{{ (100 * q.valid / n)|num(1, "%") }}</td>
+            <td class="r">{{ q.sensor_error }}</td>
+            <td class="r">{{ q.spike }}</td>
+            <td class="r">{{ q.out_of_range }}</td>
+            <td class="r">{{ (cd.interval_ms / 1000)|num(2, "s") if cd.interval_ms is not none else "—" }}</td>
+            <td class="r">{{ cd.missed }}</td>
+            <td class="r">{{ cd.delay_p95_ms|num(0, "ms") }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if group %}
+<script id="payload" type="application/json">{{ payload|tojson }}</script>
+<script type="module" src="{{ url_for('static', filename='js/insights.js') }}"></script>
+{% endif %}
+{% endblock %}

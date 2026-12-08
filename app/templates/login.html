@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<div class="login">
+  <section class="visual" aria-hidden="true">
+    <div class="brand"><svg><use href="#i-logo"/></svg>{{ app_name }}</div>
+    <svg class="tank" id="login-tank"></svg>
+    <p class="claim">Every litre, accounted for. <span>Live level, honest gaps, and alerts you can trace back to the raw readings.</span></p>
+  </section>
+  <section class="panel">
+    <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+      <div class="stack" style="gap:8px">
+        <h1>Sign in</h1>
+        <p class="muted">FuelSense fuel-level monitoring. Authorised users only.</p>
+      </div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="flash flash-{{ cat }}" role="alert">{{ icon("alert") }}<span>{{ msg }}</span></div>{% endfor %}
+      {% endwith %}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+      <div class="field">
+        <label for="username">Username</label>
+        <input class="input" id="username" name="username" autocomplete="username" value="{{ username }}" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-primary" type="submit">Sign in</button>
+      <p class="subtle" style="font-size:12px">Water-tank prototype. No connection to any vehicle or fuel system.</p>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script id="cal" type="application/json">{{ calibration|tojson }}</script>
+<script type="module">
+  import { Tank } from "{{ url_for('static', filename='js/tank.js') }}";
+  const cal = JSON.parse(document.getElementById("cal").textContent);
+  const tank = new Tank(document.getElementById("login-tank"), cal, { interactive: false });
+  const dMin = cal.fitted[0].distance_cm, dMax = cal.fitted[cal.fitted.length - 1].distance_cm;
+  let t = 0;
+  const tick = () => {
+    t += 1;
+    const d = dMin + (dMax - dMin) * (0.35 + 0.18 * Math.sin(t / 9));
+    tank.set({ mode: "live", distance: d, volume: tank.volumeAt(d), quality: "valid", rate: 0.6, collected: 2 + 1.5 * Math.sin(t / 9 + 3) });
+    tank.ping(true);
+  };
+  tick();
+  setInterval(tick, 1000);
+</script>
+{% endblock %}

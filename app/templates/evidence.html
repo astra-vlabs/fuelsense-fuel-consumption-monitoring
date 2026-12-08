@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status_pill, method_pill, quality_pill %}
+{% set a = ev.alert %}
+{% block title %}Alert {{ a.id }}{% endblock %}
+{% block footer_config %}{{ ev.session.config_version }}{% endblock %}
+{% block footer_cal %}{{ ev.session.calibration_version }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('views.alerts') }}">{{ icon("back", "icon-sm") }}All alerts</a>
+<div class="page-head">
+  <div>
+    <div class="eyebrow">{{ method_pill(a.method) }}<span>Session <a class="mono" href="{{ url_for('views.session_detail', sid=a.session_id) }}">{{ a.session_id }}</a></span><span>Alert #{{ a.id }}</span></div>
+    <h1>Unusual depletion – investigate</h1>
+    <p class="muted" style="margin-top:4px">The system cannot tell theft, a leak or heavy use apart. This page shows what the sensor saw.</p>
+  </div>
+  {{ status_pill(a.status) }}
+</div>
+
+<section class="facts-grid" aria-label="Alert facts">
+  <div class="fact"><div class="k">Onset</div><div class="v">{{ a.onset_at_ms|time }}</div><div class="s">{{ a.onset_at_ms|date }} · sample {{ a.onset_sample }}</div></div>
+  <div class="fact"><div class="k">Start volume</div><div class="v">{{ a.start_volume_l|num(2) }}<small>L</small></div><div class="s">At the first counted flag</div></div>
+  <div class="fact"><div class="k">Measured change</div><div class="v">{{ (-ev.change_l)|num(2) }}<small>L</small></div><div class="s">To {{ a.last_volume_l|num(2, "L") }} {{ "at close" if a.status != "open" else "so far" }}</div></div>
+  <div class="fact"><div class="k">Peak depletion rate</div><div class="v">{{ a.peak_rate_lpm|num(2) }}<small>L/min</small></div><div class="s">Trailing {{ settings.window_samples }}-sample window</div></div>
+  <div class="fact"><div class="k">Peak score</div><div class="v">{{ a.peak_score|num(3) }}</div><div class="s">Threshold {{ a.threshold|num(3) }}{{ " L/min" if a.method == "threshold" else "" }}</div></div>
+  <div class="fact"><div class="k">Duration</div><div class="v">{{ ev.duration_ms|duration }}</div><div class="s">{% if a.closed_at_ms %}Ended {{ a.closed_at_ms|time }}{% if a.status == "interrupted" %} by a gap{% endif %}{% else %}Still open{% endif %}</div></div>
+  <div class="fact"><div class="k">Shown on the dashboard</div><div class="v">{% if ev.latency_ms is not none %}{{ (ev.latency_ms / 1000)|num(1) }}<small>s</small>{% else %}—{% endif %}</div><div class="s">{% if a.displayed_at_ms %}After onset, at {{ a.displayed_at_ms|time }}{% else %}Not displayed live{% endif %}</div></div>
+  <div class="fact"><div class="k">Configuration</div><div class="v" style="font-size:16px;line-height:32px">{{ a.config_version }}</div><div class="s">Calibration {{ ev.session.calibration_version }}</div></div>
+</section>
+
+<section class="section" aria-labelledby="h-ev-chart">
+  <div class="section-head">
+    <h2 id="h-ev-chart">The minute either side</h2>
+    <div class="legend">
+      <span class="key"><i class="line"></i>Estimated volume (L)</span>
+      <span class="key"><i class="{{ 'if' if a.method == 'iforest' else 'th' }}"></i>Alert period</span>
+      <span class="key"><i style="width:2px;height:12px;background:var(--critical)"></i>Onset</span>
+    </div>
+  </div>
+  <div class="card">
+    <div id="ev-chart"></div>
+    <div class="divider"></div>
+    <div class="scrub">
+      <div class="mini"><svg id="ev-tank" aria-label="Tank at the selected reading"></svg></div>
+      <div class="stack">
+        <div>
+          <div class="eyebrow">Replay</div>
+          <h3 id="scrub-title">Drag to step through the readings</h3>
+          <p class="muted" id="scrub-sub"></p>
+        </div>
+        <input class="slider" id="scrub" type="range" min="0" max="0" value="0" aria-label="Reading to show">
+        <div class="row subtle" style="justify-content:space-between;font-size:12px"><span id="scrub-start"></span><span id="scrub-end"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="h-raw">
+  <div class="section-head">
+    <h2 id="h-raw">Raw readings</h2>
+    <span class="muted">{{ ev.rows|length }} readings · highlighted rows fall inside the alert</span>
+  </div>
+  <div class="card">
+    <div class="table-wrap" style="max-height:520px;overflow-y:auto">
+      <table class="data">
+        <thead><tr><th>Sample</th><th>Acquired</th><th class="r">Distance</th><th>Quality</th><th class="r">Volume</th><th class="r">IF score</th><th class="r">Trailing rate</th><th>Flags (IF / TH)</th></tr></thead>
+        <tbody>
+          {% set end = ev.end_ms %}
+          {% for r in ev.rows %}
+          <tr class="{{ 'in-episode' if r.acquired_at_ms >= a.onset_at_ms and r.acquired_at_ms <= end else '' }}">
+            <td class="strong">{{ r.sample_id }}</td>
+            <td>{{ r.acquired_at_ms|time }}</td>
+            <td class="r">{{ r.distance_cm|num(1, "cm") }}</td>
+            <td>{{ quality_pill(r.quality) }}</td>
+            <td class="r">{{ r.volume_l|num(2, "L") }}</td>
+            <td class="r">{{ r.if_score|num(3) }}</td>
+            <td class="r">{{ r.rate|num(2, "L/min") }}</td>
+            <td>{{ "—" if r.if_flag is none else ("yes" if r.if_flag else "no") }} / {{ "—" if r.th_flag is none else ("yes" if r.th_flag else "no") }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{% if g.user.role == "admin" %}
+<section class="section" aria-labelledby="h-label">
+  <div class="section-head"><h2 id="h-label">Researcher label</h2><span class="muted">For the evaluation only. Processing never reads labels.</span></div>
+  <form class="card form-row" method="post" action="{{ url_for('views.label_alert', alert_id=a.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="chips" role="radiogroup" aria-label="Label">
+      {% for value, label in [("true_event", "True event"), ("false_alert", "False alert"), ("unsure", "Unsure"), ("", "No label")] %}
+      <button class="chip" type="submit" name="label" value="{{ value }}" aria-pressed="{{ 'true' if (a.label or '') == value else 'false' }}">{{ label }}</button>
+      {% endfor %}
+    </div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script id="payload" type="application/json">{{ payload|tojson }}</script>
+<script type="module" src="{{ url_for('static', filename='js/evidence.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,12 @@
+# Pinned to the versions the frozen model was trained with (reproducibility, blueprint section 7).
+# The Isolation Forest is pickled with joblib, so scikit-learn must match exactly.
+flask==3.0.0
+werkzeug==3.0.1
+scikit-learn==1.8.0
+numpy==2.2.6
+scipy==1.17.1
+threadpoolctl==3.6.0
+joblib==1.5.3
+waitress==3.0.2
+pyserial==3.5
+pytest==9.0.2
